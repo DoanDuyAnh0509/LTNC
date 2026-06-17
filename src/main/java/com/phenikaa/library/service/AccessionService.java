@@ -1,216 +1,151 @@
 package com.phenikaa.library.service;
 
-import com.phenikaa.library.model.Document;
 import com.phenikaa.library.model.Document.DocumentType;
 import com.phenikaa.library.model.PhysicalCopy;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * ACCESSION SERVICE (Dịch vụ cấp số ĐKCB và Mã vạch)
- *
- * Thực hiện Bước 2 của quy trình QT.02.TV.NV:
- *   - Phân kho (quyết định kho nào chứa tài liệu)
- *   - Đóng dấu thư viện + dấu số ĐKCB
- *   - Sinh mã vạch theo mẫu phần mềm TV Koha của Phenikaa
- *   - Sinh số Đăng Ký Cá Biệt (ĐKCB)
- *
- * Quy tắc số ĐKCB Phenikaa:
- *   - Giáo trình:      GT.YYYY.NNNNNN  (vd: GT.2024.000123)
- *   - Tài liệu TK:     TK.YYYY.NNNNNN  (vd: TK.2024.000456)
- *   - Luận văn:        LV.YYYY.NNNNNN
- *   - Luận án:         LA.YYYY.NNNNNN
- *   - Báo cáo KH:      BC.YYYY.NNNNNN
- *   - Tạp chí:         TC.YYYY.NNNNNN
- *
- * Quy tắc mã vạch:
- *   - Format: PKA-YYYYMMDD-NNNNNN  (Phenikaa + Ngày + Số TT)
- *   - Ví dụ:  PKA-20240322-001234
- *
- * Thời gian chuẩn: 3 phút/tài liệu (theo bảng lưu đồ Phenikaa)
- */
+@Service
 public class AccessionService {
 
-    private static final String LIBRARY_CODE    = "PKA";  // Phenikaa University Library
-    private static final String LIBRARY_NAME    = "THƯ VIỆN TRƯỜNG ĐẠI HỌC PHENIKAA";
+    // Tiêm JdbcTemplate trực tiếp từ Spring để chạy SQL thuần không cần Repository
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
-    // Bộ đếm tuần tự (trong thực tế lấy từ DB)
-    private final AtomicLong barcodeSequence    = new AtomicLong(1000);
-    private final AtomicLong accessionSeqGT     = new AtomicLong(1);   // Giáo trình
-    private final AtomicLong accessionSeqTK     = new AtomicLong(1);   // Tài liệu TK
-    private final AtomicLong accessionSeqLV     = new AtomicLong(1);   // Luận văn
-    private final AtomicLong accessionSeqLA     = new AtomicLong(1);   // Luận án
-    private final AtomicLong accessionSeqBC     = new AtomicLong(1);   // Báo cáo KH
-    private final AtomicLong accessionSeqTC     = new AtomicLong(1);   // Tạp chí
-    private final AtomicLong accessionSeqOther  = new AtomicLong(1);   // Khác
+    private static final String PREFIX = "PKA";
+    private final AtomicLong barcodeSeq = new AtomicLong(1000);
+    
+    private final AtomicLong[] dkcbSeq = new AtomicLong[]{
+        new AtomicLong(1), // 0: GT
+        new AtomicLong(1), // 1: TK
+        new AtomicLong(1), // 2: LV
+        new AtomicLong(1), // 3: LA
+        new AtomicLong(1), // 4: BC
+        new AtomicLong(1), // 5: TC
+        new AtomicLong(1), // 6: other
+    };
 
-    // ─── Bước 2: Phân kho, đóng dấu, dán mã vạch ────────────────────────────
-
-    /**
-     * Thực hiện toàn bộ Bước 2 cho một bản sao vật lý.
-     * Gồm: phân kho → đóng dấu TV → đóng dấu ĐKCB → dán mã vạch
-     */
-    public void processStep2(PhysicalCopy copy, String staffName) {
-        Document doc = copy.getDocument();
-
-        System.out.println("\n── BƯỚC 2: PHÂN KHO, ĐÓNG DẤU, DÁN MÃ VẠCH ───────────");
-        System.out.printf("  Tài liệu: %s | Bản: %d%n", doc.getTitle(), copy.getCopyNumber());
-
-        // 2a. Sinh số ĐKCB
-        String dkcb = generateAccessionNumber(doc.getDocumentType());
-        copy.setAccessionNumber(dkcb);
-        System.out.printf("  → Số ĐKCB: %s%n", dkcb);
-
-        // 2b. Sinh mã vạch (theo mẫu phần mềm Koha của Phenikaa)
-        String barcode = generateBarcode();
-        copy.setBarcode(barcode);
-        System.out.printf("  → Mã vạch: %s%n", barcode);
-
-        // 2c. Đóng dấu thư viện (mô phỏng)
-        copy.setLibraryStampApplied(true);
-        System.out.println("  → Đóng dấu thư viện: ✓");
-
-        // 2d. Đóng dấu số ĐKCB
-        copy.setDkcbStampApplied(true);
-        System.out.printf("  → Đóng dấu ĐKCB (%s): ✓%n", dkcb);
-
-        copy.setProcessedBy(staffName);
-        System.out.println("  ✓ Phân kho – Đóng dấu – Mã vạch HOÀN THÀNH");
+    public void processStep2(PhysicalCopy copy, String staff) {
+        copy.setAccessionNumber(genDKCB(copy.getDocument().getDocumentType()));
+        copy.setBarcode(genBarcode());
+        copy.setProcessedDate(LocalDate.now());
+        copy.setProcessedBy(staff);
     }
 
-    // ─── Sinh số ĐKCB ─────────────────────────────────────────────────────────
-
-    /**
-     * Sinh số Đăng Ký Cá Biệt (ĐKCB) theo loại tài liệu
-     *
-     * Format: {LOẠI}.{YYYY}.{NNNNNN}
-     * Ví dụ:  GT.2024.000123
-     */
-    public String generateAccessionNumber(DocumentType type) {
-        int year = LocalDate.now().getYear();
-        String prefix;
-        long seq;
-
-        if (type == null) {
-            prefix = "TL";
-            seq = accessionSeqOther.getAndIncrement();
-        } else {
-            switch (type) {
-                case GIAO_TRINH:
-                    prefix = "GT"; seq = accessionSeqGT.getAndIncrement(); break;
-                case TAI_LIEU_THAM_KHAO:
-                case SACH_THAM_KHAO:
-                    prefix = "TK"; seq = accessionSeqTK.getAndIncrement(); break;
-                case LUAN_VAN:
-                    prefix = "LV"; seq = accessionSeqLV.getAndIncrement(); break;
-                case LUAN_AN:
-                    prefix = "LA"; seq = accessionSeqLA.getAndIncrement(); break;
-                case BAO_CAO_KHOA_HOC:
-                    prefix = "BC"; seq = accessionSeqBC.getAndIncrement(); break;
-                case TAP_CHI:
-                    prefix = "TC"; seq = accessionSeqTC.getAndIncrement(); break;
-                default:
-                    prefix = "TL"; seq = accessionSeqOther.getAndIncrement(); break;
-            }
+    // 1. Thêm hàm quét tìm mã vạch lớn nhất trong ngày hôm nay
+    private void syncBarcodeFromDb() {
+        // Chỉ quét một lần duy nhất nếu bộ đếm đang ở mức khởi tạo 1000
+        if (barcodeSeq.get() > 1000) {
+            return;
         }
 
+        String d = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String matchPattern = PREFIX + "-" + d + "-%"; // "PKA-20260617-%"
+        
+        try {
+            // SỬA ĐOẠN NÀY: Cắt lấy 6 ký tự số ở cuối, ép sang kiểu INTEGER để tìm MAX chuẩn xác 100%
+            String sql = "SELECT MAX(CAST(SUBSTRING(barcode, LENGTH(barcode) - 5) AS INTEGER)) " +
+                         "FROM physical_copies WHERE barcode LIKE ?";
+                         
+            Integer maxNum = jdbcTemplate.queryForObject(sql, Integer.class, matchPattern);
+            
+            if (maxNum != null) {
+                // Nếu tìm thấy số lớn nhất (Ví dụ: 1029), đặt bộ đếm RAM nhảy vọt lên 1030
+                if (maxNum >= barcodeSeq.get()) {
+                    barcodeSeq.set(maxNum + 1);
+                }
+            }
+        } catch (Exception e) {
+            // Nếu không có dữ liệu hôm nay hoặc lỗi bảng trống, giữ nguyên 1000
+        }
+    }
+
+    // 2. Cập nhật lại hàm genBarcode() gọi đồng bộ trước khi lấy số tự tăng
+    public String genBarcode() {
+        // Đồng bộ mốc từ DB trước
+        syncBarcodeFromDb();
+        
+        String d = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        return String.format("%s-%s-%06d", PREFIX, d, barcodeSeq.getAndIncrement());
+    }
+
+    // Hàm đồng bộ: Tự động quét DB lấy số lớn nhất gán vào AtomicLong trước khi tăng tiến
+    // 1. Thay đổi: Hàm này chỉ gọi một lần để thiết lập lại mốc đếm nếu mảng AtomicLong đang ở số 1 (do server restart)
+    private void syncSeqFromDb(String prefix, int index) {
+        // Chỉ quét DB một lần duy nhất khi bộ đếm trong RAM đang ở số 1 (vừa restart server)
+        if (dkcbSeq[index].get() > 1) {
+            return; 
+        }
+
+        int year = LocalDate.now().getYear();
+        String matchPattern = prefix + "." + year + ".%";
+        try {
+            // SỬA ĐOẠN NÀY: Sắp xếp theo độ dài chuỗi trước, sau đó mới đến giá trị chuỗi để tìm ra mã lớn nhất chuẩn tuyệt đối
+            String sql = "SELECT accession_number FROM physical_copies WHERE accession_number LIKE ? " +
+                         "ORDER BY LENGTH(accession_number) DESC, accession_number DESC LIMIT 1";
+                         
+            String maxAccession = jdbcTemplate.queryForObject(sql, String.class, matchPattern);
+            
+            if (maxAccession != null) {
+                // Cắt lấy phần số sau dấu chấm cuối cùng (VD: "TK.2026.000013" -> "000013")
+                String numPart = maxAccession.substring(maxAccession.lastIndexOf(".") + 1);
+                long maxNum = Long.parseLong(numPart);
+                
+                // Đồng bộ bộ đếm RAM vượt qua số lớn nhất trong DB
+                if (maxNum >= dkcbSeq[index].get()) {
+                    dkcbSeq[index].set(maxNum + 1);
+                }
+            }
+        } catch (Exception e) {
+            // Nếu bảng trống hoặc lỗi, giữ nguyên giá trị khởi tạo là 1
+        }
+    }
+
+    // 2. Thay đổi: Đồng bộ mốc từ DB, sau đó dùng getAndIncrement() để các bản sao tự tăng liên tiếp chuẩn xác
+    public String genDKCB(DocumentType type) {
+        int year = LocalDate.now().getYear();
+        String prefix; int index;
+        
+        if (type == null) { prefix = "TL"; index = 6; }
+        else switch (type) {
+            case GIAO_TRINH:          prefix="GT"; index=0; break;
+            case TAI_LIEU_THAM_KHAO:  prefix="TK"; index=1; break;
+            case LUAN_VAN:            prefix="LV"; index=2; break;
+            case LUAN_AN:             prefix="LA"; index=3; break;
+            case BAO_CAO_KHOA_HOC:    prefix="BC"; index=4; break;
+            case TAP_CHI:             prefix="TC"; index=5; break;
+            default:                  prefix="TL"; index=6; break;
+        }
+        
+        // Kiểm tra và cập nhật mốc đếm từ DB một lần duy nhất nếu cần
+        syncSeqFromDb(prefix, index);
+        
+        // Bản 1 lấy số X, Bản 2 lấy số X+1, Bản 3 lấy số X+2... trong RAM cực kỳ chuẩn xác
+        long seq = dkcbSeq[index].getAndIncrement();
         return String.format("%s.%d.%06d", prefix, year, seq);
     }
 
-    // ─── Sinh mã vạch ─────────────────────────────────────────────────────────
-
-    /**
-     * Sinh mã vạch duy nhất theo chuẩn phần mềm Koha của Phenikaa
-     *
-     * Format: PKA-YYYYMMDD-NNNNNN
-     * Ví dụ:  PKA-20240322-001234
-     */
-    public String generateBarcode() {
-        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        long seq = barcodeSequence.getAndIncrement();
-        return String.format("%s-%s-%06d", LIBRARY_CODE, date, seq);
+    public String shelfLocation(String ddc, int copyNum) {
+        try {
+            int v = Integer.parseInt((ddc + "000").replace(".", "").substring(0, 3));
+            char row = (char)('A' + v / 100);
+            int bay  = (v % 100) / 10 + 1;
+            int slot = (v % 10) + 1 + (copyNum - 1) / 5;
+            return String.format("%c%d-%d", row, bay, slot);
+        } catch (Exception e) { return "A1-1"; }
     }
 
-    // ─── Validate ISBN ─────────────────────────────────────────────────────────
-
-    /**
-     * Kiểm tra tính hợp lệ của ISBN-13
-     * Thuật toán: tổng trọng số phải chia hết cho 10
-     */
     public boolean validateIsbn13(String isbn) {
         if (isbn == null) return false;
-        String clean = isbn.replaceAll("[\\s\\-]", "");
-        if (clean.length() != 13 || !clean.matches("\\d+")) return false;
-
-        int sum = 0;
-        for (int i = 0; i < 12; i++) {
-            int digit = Character.getNumericValue(clean.charAt(i));
-            sum += (i % 2 == 0) ? digit : digit * 3;
-        }
-        int checkDigit = (10 - (sum % 10)) % 10;
-        return checkDigit == Character.getNumericValue(clean.charAt(12));
-    }
-
-    /**
-     * Kiểm tra tính hợp lệ của ISBN-10
-     */
-    public boolean validateIsbn10(String isbn) {
-        if (isbn == null) return false;
-        String clean = isbn.replaceAll("[\\s\\-]", "");
-        if (clean.length() != 10) return false;
-
-        int sum = 0;
-        for (int i = 0; i < 9; i++) {
-            if (!Character.isDigit(clean.charAt(i))) return false;
-            sum += (i + 1) * Character.getNumericValue(clean.charAt(i));
-        }
-        char last = clean.charAt(9);
-        sum += (last == 'X' || last == 'x') ? 100 : 10 * Character.getNumericValue(last);
-        return sum % 11 == 0;
-    }
-
-    /**
-     * Validate ISBN (tự động phát hiện ISBN-10 hay ISBN-13)
-     */
-    public boolean validateIsbn(String isbn) {
-        if (isbn == null) return false;
-        String clean = isbn.replaceAll("[\\s\\-]", "");
-        if (clean.length() == 13) return validateIsbn13(isbn);
-        if (clean.length() == 10) return validateIsbn10(isbn);
-        return false;
-    }
-
-    /**
-     * Chuyển ISBN-10 sang ISBN-13
-     */
-    public String isbn10ToIsbn13(String isbn10) {
-        String clean = isbn10.replaceAll("[\\s\\-]", "").substring(0, 9);
-        String base  = "978" + clean;
-        int sum = 0;
-        for (int i = 0; i < 12; i++) {
-            int d = Character.getNumericValue(base.charAt(i));
-            sum += (i % 2 == 0) ? d : d * 3;
-        }
-        int check = (10 - (sum % 10)) % 10;
-        return base + check;
-    }
-
-    // ─── Thông tin thư viện ────────────────────────────────────────────────────
-
-    public String getLibraryCode() { return LIBRARY_CODE; }
-    public String getLibraryName() { return LIBRARY_NAME; }
-
-    /**
-     * Khởi tạo sequence từ giá trị lưu trong DB (gọi khi khởi động ứng dụng)
-     */
-    public void initSequences(long bcSeq, long gtSeq, long tkSeq,
-                               long lvSeq, long laSeq, long barcodeSeq) {
-        barcodeSequence.set(barcodeSeq);
-        accessionSeqGT.set(gtSeq);
-        accessionSeqTK.set(tkSeq);
-        accessionSeqLV.set(lvSeq);
-        accessionSeqLA.set(laSeq);
+        String c = isbn.replaceAll("[\\s-]", "");
+        if (c.length() != 13 || !c.matches("\\d+")) return false;
+        int s = 0;
+        for (int i = 0; i < 12; i++) s += Character.getNumericValue(c.charAt(i)) * (i%2==0?1:3);
+        return (10 - s%10)%10 == Character.getNumericValue(c.charAt(12));
     }
 }

@@ -1,0 +1,10 @@
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/repository/DocumentRepository.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/service/BookService.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/controller/BookController.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/model/Document.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/service/CatalogingService.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/model/PhysicalCopy.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/service/AccessionService.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/dto/BookRequest.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/LibraryApplication.java
+/home/duy-anh/Library-Cataloging-System/src/main/java/com/phenikaa/library/service/DataSeeder.java

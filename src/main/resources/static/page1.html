@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biên mục – Bước 1-4 | Thư viện Phenikaa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:12px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:99}
+.logo{font-size:17px;font-weight:700;color:#e6b450}
+.logo span{font-size:10px;color:#7d8590;margin-left:6px;font-family:monospace}
+nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nav-btn{border:1px solid #30363d;background:none;color:#7d8590;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;text-decoration:none;display:inline-block;transition:all .2s}
+.nav-btn:hover{color:#e6edf3;border-color:#58a6ff;background:#1c2128}
+.nav-btn.active{color:#e6b450;border-color:#e6b450;background:#1a1800}
+/* Steps indicator */
+.steps-bar{background:#161b22;border-bottom:1px solid #30363d;padding:0 28px;display:flex;gap:0}
+.step-tab{display:flex;align-items:center;gap:8px;padding:12px 20px;font-size:13px;color:#7d8590;border-bottom:2px solid transparent;cursor:default}
+.step-tab.active{color:#e6b450;border-bottom-color:#e6b450}
+.step-tab.done{color:#3fb950;border-bottom-color:#3fb950}
+.step-tab .num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:monospace;background:#30363d;color:#7d8590;flex-shrink:0}
+.step-tab.active .num{background:#e6b450;color:#0d1117}
+.step-tab.done .num{background:#3fb950;color:#0d1117}
+.arrow{color:#30363d;font-size:14px;align-self:center;padding:0 4px}
+/* Layout */
+.wrap{display:grid;grid-template-columns:370px 1fr;min-height:calc(100vh - 105px)}
+.sidebar{background:#161b22;border-right:1px solid #30363d;padding:22px;overflow-y:auto}
+.main{padding:26px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+/* Form */
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#7d8590;padding-bottom:7px;border-bottom:1px solid #30363d;margin-bottom:12px;font-family:monospace}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label{font-size:11px;color:#7d8590;font-family:monospace}
+input,select,textarea{background:#0d1117;border:1px solid #30363d;color:#e6edf3;padding:8px 11px;border-radius:6px;font-size:13px;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#58a6ff;box-shadow:0 0 0 3px rgba(88,166,255,.1)}
+textarea{resize:vertical;min-height:52px}
+select option{background:#161b22}
+.btn{width:100%;padding:11px;border-radius:6px;border:none;cursor:pointer;font-size:14px;font-weight:600;margin-top:6px;transition:all .2s;font-family:inherit}
+.btn-p{background:#e6b450;color:#0d1117}.btn-p:hover{background:#d4a441;transform:translateY(-1px)}
+.btn-g{background:#21262d;color:#7d8590;border:1px solid #30363d}.btn-g:hover{color:#e6edf3}
+/* Empty/Loading */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;gap:12px;color:#7d8590;text-align:center}
+.empty .ic{font-size:54px;opacity:.25}
+.loading{display:none;align-items:center;gap:12px;color:#7d8590;font-family:monospace;font-size:13px;padding:16px 0}
+.loading.show{display:flex}
+.spin{width:18px;height:18px;border:2px solid #30363d;border-top-color:#e6b450;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Step cards */
+.wf{display:none;flex-direction:column;gap:12px}.wf.show{display:flex}
+.scard{background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden;opacity:0;transform:translateY(8px);animation:si .35s ease forwards}
+@keyframes si{to{opacity:1;transform:translateY(0)}}
+.sh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1c2128;border-bottom:1px solid #30363d;cursor:pointer}
+.sh:hover{background:#21262d}
+.sn{width:26px;height:26px;border-radius:50%;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:monospace}
+.n1{background:#7f77dd;color:#fff}.n2{background:#1d9e75;color:#fff}
+.n3{background:#e6b450;color:#0d1117}.n4{background:#d85a30;color:#fff}
+.sname{font-weight:600;font-size:13px}
+.stime{margin-left:auto;font-size:11px;color:#7d8590;font-family:monospace}
+.stog{color:#7d8590;font-size:11px;margin-left:6px}
+.sb{padding:15px;display:flex;flex-direction:column;gap:10px}
+.sb.col{display:none}
+/* Info */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.inf{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:9px 11px}
+.il{font-size:10px;color:#7d8590;font-family:monospace;margin-bottom:3px}
+.iv{font-size:13px;font-weight:500;word-break:break-word}
+.acc{color:#e6b450}.blu{color:#58a6ff}.grn{color:#3fb950}
+.cks{display:flex;flex-direction:column;gap:5px}
+.ck{display:flex;align-items:flex-start;gap:8px;padding:7px 11px;background:#0d1117;border:1px solid #30363d;border-radius:6px;font-size:13px;line-height:1.5}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-family:monospace}
+.ty{background:rgba(230,180,80,.15);color:#e6b450}
+.tb{background:rgba(88,166,255,.15);color:#58a6ff}
+.tg{background:rgba(63,185,80,.15);color:#3fb950}
+/* Next button */
+.next-wrap{background:linear-gradient(135deg,#1a2332,#162032);border:1px solid #58a6ff;border-radius:8px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.next-info{display:flex;flex-direction:column;gap:4px}
+.next-title{font-weight:600;font-size:15px;color:#e6edf3}
+.next-sub{font-size:12px;color:#7d8590}
+.btn-next{background:#58a6ff;color:#0d1117;border:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
+.btn-next:hover{background:#79b8ff;transform:translateY(-1px)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;text-transform:uppercase;color:#7d8590;padding:8px 12px;text-align:left;border-bottom:1px solid #30363d;font-family:monospace}
+td{padding:8px 12px;border-bottom:1px solid #1c2128}
+tr:last-child td{border-bottom:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#30363d;border-radius:3px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid #30363d}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Thư Viện Phenikaa <span>QT.02.TV.NV</span></div>
+  <nav>
+    <a class="nav-btn active" href="page1.html">📝 Nhập & Biên mục</a>
+    <a class="nav-btn" href="page2.html">📦 Phân kho & Xếp giá</a>
+    <a class="nav-btn" href="list.html">📋 Danh sách</a>
+  </nav>
+</header>
+
+<!-- Step indicator -->
+<div class="steps-bar">
+  <div class="step-tab active"><div class="num">1</div>Tiếp nhận TL</div>
+  <div class="arrow">›</div>
+  <div class="step-tab active"><div class="num">2</div>Đóng dấu & Mã vạch</div>
+  <div class="arrow">›</div>
+  <div class="step-tab active"><div class="num">3</div>Phân loại DDC</div>
+  <div class="arrow">›</div>
+  <div class="step-tab active"><div class="num">4</div>Xử lý nghiệp vụ</div>
+  <div class="arrow">›</div>
+  <div class="step-tab"><div class="num">5</div>Phân kho</div>
+  <div class="arrow">›</div>
+  <div class="step-tab"><div class="num">6</div>Vị trí giá</div>
+</div>
+
+<div class="wrap">
+  <!-- FORM -->
+  <aside class="sidebar">
+    <div class="sec">Thông tin tài liệu</div>
+    <div class="fr">
+      <div class="fg"><label>ISBN</label><input id="isbn" placeholder="9786047574162"></div>
+      <div class="fg"><label>Loại tài liệu *</label>
+        <select id="docType">
+          <option value="GT">Giáo trình</option>
+          <option value="TK" selected>Tài liệu tham khảo</option>
+          <option value="LV">Luận văn</option>
+          <option value="LA">Luận án</option>
+          <option value="BC">Báo cáo KH</option>
+          <option value="TC">Tạp chí</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Nhan đề *</label><input id="title" placeholder="VD: Lập trình Java nâng cao"></div>
+    <div class="fr">
+      <div class="fg"><label>Tác giả *</label><input id="author" placeholder="Nguyễn Văn An"></div>
+      <div class="fg"><label>Nhà xuất bản</label><input id="publisher" placeholder="NXB Bách Khoa HN"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Năm XB *</label><input id="year" type="number" value="2024"></div>
+      <div class="fg"><label>Số trang</label><input id="pages" type="number" placeholder="0"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Lần XB</label><input id="edition" type="number" value="1"></div>
+      <div class="fg"><label>Đơn giá (VNĐ)</label><input id="price" type="number" placeholder="0"></div>
+    </div>
+    <div class="sec" style="margin-top:10px">Phân loại</div>
+    <div class="fg"><label>Mã DDC (để trống = tự động)</label><input id="ddc" placeholder="VD: 005.133"></div>
+    <div class="fg"><label>Từ khoá / Đề mục chủ đề</label>
+      <textarea id="keywords" placeholder="VD: lập trình; java; spring"></textarea>
+    </div>
+    <div class="sec" style="margin-top:10px">Nhập kho</div>
+    <div class="fr">
+      <div class="fg"><label>Số bản nhập *</label><input id="copies" type="number" value="3" min="1" max="99"></div>
+      <div class="fg"><label>Nhân viên</label><input id="staff" value="Nguyễn Thị Hương"></div>
+    </div>
+    <button class="btn btn-p" onclick="runSteps()">▶ Thực hiện Bước 1 – 4</button>
+    <button class="btn btn-g" style="margin-top:8px" onclick="resetForm()">↺ Nhập mới</button>
+  </aside>
+
+  <!-- KẾT QUẢ BƯỚC 1-4 -->
+  <main class="main">
+    <div class="empty" id="empty">
+      <div class="ic">📋</div>
+      <p>Nhập thông tin tài liệu và nhấn<br><strong>Thực hiện Bước 1 – 4</strong></p>
+      <p style="font-size:12px;margin-top:8px">Sau đó chuyển sang trang 2 để<br>phân kho và xếp giá</p>
+    </div>
+    <div class="loading" id="loading"><div class="spin"></div><span id="ltxt">Đang xử lý...</span></div>
+    <div class="wf" id="wf"></div>
+  </main>
+</div>
+
+<script>
+const DDC=[
+  [/java|spring|hibernate|maven/i,"005.133","Ngôn ngữ lập trình Java"],
+  [/python|django|flask|pandas/i,"005.133","Ngôn ngữ lập trình Python"],
+  [/javascript|nodejs|react|vue|angular/i,"005.133","Ngôn ngữ lập trình JavaScript"],
+  [/lập trình|programming|algorithm|thuật toán/i,"005.1","Lập trình"],
+  [/database|cơ sở dữ liệu|sql|mysql|mongodb/i,"005.74","Quản trị cơ sở dữ liệu"],
+  [/network|mạng máy tính|tcp|ip|cisco/i,"004.6","Mạng máy tính"],
+  [/bảo mật|security|mã hóa/i,"005.8","Bảo mật thông tin"],
+  [/machine learning|trí tuệ nhân tạo|artificial intelligence/i,"006.3","Trí tuệ nhân tạo"],
+  [/deep learning|neural network/i,"006.32","Học sâu"],
+  [/toán|mathematics|đại số|giải tích|calculus/i,"510","Toán học"],
+  [/xác suất|thống kê|statistics/i,"519","Xác suất thống kê"],
+  [/vật lý|physics|cơ học/i,"530","Vật lý"],
+  [/hóa học|chemistry/i,"540","Hóa học"],
+  [/sinh học|biology/i,"570","Sinh học"],
+  [/điện tử|electronic|kỹ thuật điện/i,"621.3","Kỹ thuật điện - điện tử"],
+  [/xây dựng|civil|bê tông/i,"624","Kỹ thuật xây dựng"],
+  [/cơ khí|mechanical|động cơ/i,"621","Kỹ thuật cơ khí"],
+  [/y học|medicine|dược/i,"610","Y học"],
+  [/kế toán|accounting|kiểm toán/i,"657","Kế toán"],
+  [/quản trị|management|quản lý doanh nghiệp/i,"658","Quản lý tổng hợp"],
+  [/marketing|thương hiệu/i,"658.8","Quản lý marketing"],
+  [/kinh tế|economics|vi mô|vĩ mô/i,"330","Kinh tế học"],
+  [/tài chính|finance|ngân hàng/i,"332","Kinh tế tài chính"],
+  [/luật|law|pháp luật/i,"340","Luật pháp"],
+  [/giáo dục|education|sư phạm/i,"370","Giáo dục"],
+  [/tâm lý|psychology/i,"150","Tâm lý học"],
+  [/văn học|tiểu thuyết|truyện|thơ/i,"895.9","Văn học Việt Nam"],
+  [/lịch sử việt nam|kháng chiến/i,"959.7","Lịch sử Việt Nam"],
+  [/lịch sử|history/i,"900","Lịch sử"],
+];
+const CUTTER={"A":"A1","An":"A53","B":"B1","Ba":"B12","C":"C1","Ca":"C12","Ch":"C45","Co":"C63","D":"D1","Da":"D12","De":"D35","Di":"D55","Do":"D63","Du":"D86","G":"G1","Gi":"G55","H":"H1","Ha":"H12","He":"H35","Hi":"H55","Ho":"H63","Hu":"H86","K":"K1","Kh":"K45","L":"L1","La":"L12","Le":"L35","Li":"L55","Lo":"L63","Lu":"L86","M":"M1","Ma":"M12","N":"N1","Na":"N12","Ng":"N48","Ngu":"N489","P":"P1","Ph":"P45","Q":"Q1","Qu":"Q83","S":"S1","Sa":"S12","T":"T1","Ta":"T12","Th":"T45","Ti":"T55","To":"T63","Tr":"T75","Tu":"T86","V":"V1","Va":"V12","Vi":"V55","Vo":"V63","Vu":"V86"};
+const WH={GT:"KGT",LV:"KLV",LA:"KLV",BC:"KLV",TK:"PDM",TC:"PBQ"};
+const WHL={KGT:"Kho Giáo trình",KLV:"Kho Luận văn / Luận án",PDM:"Phòng đọc mở",PBQ:"Phòng Bảo quản"};
+const DTL={GT:"Giáo trình",TK:"Tài liệu tham khảo",LV:"Luận văn",LA:"Luận án",BC:"Báo cáo KH",TC:"Tạp chí"};
+
+let bSeq=parseInt(localStorage.getItem("bSeq")||"1000");
+// Sửa dòng này ở page1.html từ mặc định ban đầu thành một số lớn (ví dụ: bắt đầu từ 500 hoặc 1000)
+let dSeq = JSON.parse(localStorage.getItem("dSeq") || '{"GT":1000,"TK":1000,"LV":1000,"LA":1000,"BC":1000,"TC":1000}');
+
+function suggestDDC(t){for(const[r,c,n]of DDC)if(r.test(t))return{code:c,name:n};return{code:"000",name:"Chưa phân loại"};}
+function rmDia(s){return s.normalize("NFD").replace(/\p{Diacritic}/gu,"").replace(/[đĐ]/g,"d");}
+function cutter(title){
+  let t=title.trim();
+  for(const a of["The ","A ","An ","Một ","Những ","Các "])if(t.startsWith(a)){t=t.slice(a.length).trim();break;}
+  const w=rmDia(t.split(/\s+/)[0]);
+  for(let l=Math.min(4,w.length);l>=1;l--){const p=w[0].toUpperCase()+w.slice(1,l).toLowerCase();if(CUTTER[p])return CUTTER[p];}
+  return w.slice(0,2).toUpperCase()+"1";
+}
+function genBC(){
+  const d=new Date();
+  const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const bc=`PKA-${ds}-${String(bSeq++).padStart(6,"0")}`;
+  localStorage.setItem("bSeq",bSeq);
+  return bc;
+}
+function genDKCB(t){
+  const y=new Date().getFullYear();
+  
+  // SỬA DÒNG NÀY: Nếu dSeq chưa có key của loại tài liệu này, tự lấy dải số mặc định (ví dụ 1000)
+  if(!dSeq[t]) {
+      dSeq[t] = 1000; 
+  }
+  
+  const v=`${t}.${y}.${String(dSeq[t]++).padStart(6,"0")}`;
+  localStorage.setItem("dSeq",JSON.stringify(dSeq));
+  return v;
+}
+function shelf(ddc,n){try{const v=parseInt((ddc+"000").replace(/\./g,"").slice(0,3));const r=String.fromCharCode(65+Math.floor(v/100));const b=Math.floor((v%100)/10)+1;const s=(v%10)+1+Math.floor((n-1)/5);return`${r}${b}-${s}`;}catch{return"A1-1";}}
+function valIsbn(i){const c=i.replace(/[\s-]/g,"");if(c.length!==13||!/^\d+$/.test(c))return false;let s=0;for(let j=0;j<12;j++)s+=parseInt(c[j])*(j%2===0?1:3);return(10-s%10)%10===parseInt(c[12]);}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function runSteps(){
+  const title=document.getElementById("title").value.trim();
+  const author=document.getElementById("author").value.trim();
+  if(!title){alert("Vui lòng nhập Nhan đề!");return;}
+  if(!author){alert("Vui lòng nhập Tác giả!");return;}
+
+  const isbn=document.getElementById("isbn").value.trim();
+  const publisher=document.getElementById("publisher").value.trim();
+  const year=parseInt(document.getElementById("year").value)||2024;
+  const pages=parseInt(document.getElementById("pages").value)||0;
+  const edition=parseInt(document.getElementById("edition").value)||1;
+  const price=parseInt(document.getElementById("price").value)||0;
+  const docType=document.getElementById("docType").value;
+  const ddcM=document.getElementById("ddc").value.trim();
+  const keywords=document.getElementById("keywords").value.trim();
+  const copyCount=Math.max(1,parseInt(document.getElementById("copies").value)||1);
+  const staff=document.getElementById("staff").value.trim()||"NV Biên mục";
+
+  if(isbn&&!valIsbn(isbn))if(!confirm(`ISBN "${isbn}" có vẻ không hợp lệ. Vẫn tiếp tục?`))return;
+
+  document.getElementById("empty").style.display="none";
+  document.getElementById("wf").className="wf";
+  document.getElementById("wf").innerHTML="";
+  document.getElementById("loading").className="loading show";
+
+  const ddc=ddcM?{code:ddcM,name:ddcM}:suggestDDC(title+" "+keywords);
+  const cut=cutter(title);
+  const callNum=`${ddc.code} ${cut} ${year}`;
+  const whCode=WH[docType]||"PDM";
+  const srcDoc=`BM.01.${docType}.${Date.now()%10000}`;
+  const copyList=[];
+  for(let i=1;i<=copyCount;i++) copyList.push({num:i,bc:genBC(),dkcb:genDKCB(docType),shelf:shelf(ddc.code,i)});
+
+  // 1. Khởi tạo đối tượng lưu trữ dữ liệu
+  const bookData={title,author,publisher,year,isbn,pages,edition,price,docType,ddc:ddc.code,ddcName:ddc.name,cut,callNum,whCode,keywords,copies:copyCount,copyList,staff,srcDoc,date:new Date().toLocaleDateString("vi")};
+
+  // 2. ÉP GỬI API LÊN BACKEND TRƯỚC (Dùng await để đợi phản hồi thực tế từ Spring Boot)
+  const typeMap={"GT":"GIAO_TRINH","TK":"TAI_LIEU_THAM_KHAO","LV":"LUAN_VAN","LA":"LUAN_AN","BC":"BAO_CAO_KHOA_HOC","TC":"TAP_CHI"};
+  
+  try {
+    const response = await fetch("http://localhost:8080/api/books", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        isbn: isbn || null,
+        title: title,
+        author: author,
+        publisher: publisher || null,
+        publishYear: year,
+        totalPages: pages,
+        edition: edition,
+        unitPrice: price,
+        language: "vi",
+        documentType: typeMap[docType] || "TAI_LIEU_THAM_KHAO",
+        ddcCode: ddc.code,
+        keywords: keywords || null,
+        copyCount: copyCount,
+        staffName: staff
+      })
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log("Lưu database thành công:", data);
+      if(data.id) bookData.dbId = data.id;
+    } else {
+      const errData = await response.json();
+      alert("Backend từ chối lưu dữ liệu: " + (errData.error || response.statusText));
+      document.getElementById("loading").className="loading";
+      return; // Dừng lại không chạy giao diện tiếp nếu lỗi database
+    }
+  } catch (error) {
+    console.error("Lỗi kết nối API:", error);
+    alert("Không thể kết nối tới Backend Spring Boot! Hãy chắc chắn server đang chạy.");
+    document.getElementById("loading").className="loading";
+    return; // Dừng lại
+  }
+
+  // 3. NẾU LƯU DB THÀNH CÔNG THÌ MỚI CHẠY TIẾP HIỂN THỊ GIAO DIỆN BƯỚC 1 - 4
+  const books=JSON.parse(localStorage.getItem("books")||"[]");
+  bookData.id=Date.now();
+  books.unshift(bookData);
+  localStorage.setItem("books",JSON.stringify(books));
+  localStorage.setItem("currentBook",JSON.stringify(bookData));
+
+  const wf=document.getElementById("wf");
+
+  // ── BƯỚC 1 ──────────────────────────
+  document.getElementById("ltxt").textContent="Bước 1: Tiếp nhận tài liệu...";
+  await delay(400);
+  wf.innerHTML+=`
+  <div class="scard"><div class="sh" onclick="tog(this)">
+    <div class="sn n1">1</div><div class="sname">Tiếp nhận tài liệu mới</div>
+    <div class="stime">½ ngày · BM.01.QT.02.TV.NV</div><span class="stog">▼</span>
+  </div><div class="sb">
+    <div class="grid">
+      <div class="inf"><div class="il">Nhan đề</div><div class="iv">${title}</div></div>
+      <div class="inf"><div class="il">Tác giả</div><div class="iv">${author}</div></div>
+      ${publisher?`<div class="inf"><div class="il">Nhà XB</div><div class="iv">${publisher}</div></div>`:""}
+      <div class="inf"><div class="il">Năm / Lần XB</div><div class="iv">${year} / Lần ${edition}</div></div>
+      ${isbn?`<div class="inf"><div class="il">ISBN</div><div class="iv ${valIsbn(isbn)?"grn":"acc"}">${isbn} ${valIsbn(isbn)?"✓":"✗"}</div></div>`:""}
+      <div class="inf"><div class="il">Loại tài liệu</div><div class="iv acc">${DTL[docType]||docType}</div></div>
+      <div class="inf"><div class="il">Số bản nhận</div><div class="iv blu">${copyCount} bản</div></div>
+      ${pages>0?`<div class="inf"><div class="il">Số trang</div><div class="iv">${pages} tr.</div></div>`:""}
+      ${price>0?`<div class="inf"><div class="il">Đơn giá</div><div class="iv">${price.toLocaleString("vi")} đ</div></div>`:""}
+    </div>
+    <div class="cks">
+      <div class="ck">✅ Phiếu nhập kho: <strong style="margin-left:6px;font-family:monospace">${srcDoc}</strong></div>
+      <div class="ck">✅ Xác nhận ${copyCount} bản – Tình trạng: Nguyên vẹn</div>
+    </div>
+  </div></div>`;
+  wf.className="wf show";
+
+  // ── BƯỚC 2 ──────────────────────────
+  document.getElementById("ltxt").textContent="Bước 2: Đóng dấu, sinh mã vạch...";
+  await delay(450);
+  const bcRows=copyList.map(c=>`<tr><td>Bản ${c.num}</td><td><span class="tag ty">${c.dkcb}</span></td><td><span class="tag tb" style="font-size:11px">${c.bc}</span></td><td style="font-family:monospace;font-weight:600">${c.shelf}</td></tr>`).join("");
+  wf.innerHTML+=`
+  <div class="scard"><div class="sh" onclick="tog(this)">
+    <div class="sn n2">2</div><div class="sname">Đóng dấu – Sinh ĐKCB – Dán mã vạch</div>
+    <div class="stime">3 phút/bản</div><span class="stog">▼</span>
+  </div><div class="sb">
+    <table><thead><tr><th>Bản</th><th>Số ĐKCB</th><th>Mã vạch</th><th>Vị trí tạm</th></tr></thead><tbody>${bcRows}</tbody></table>
+    <div class="cks">
+      <div class="ck">✅ Đóng dấu Thư viện Phenikaa</div>
+      <div class="ck">✅ Đóng dấu số ĐKCB từng bản</div>
+      <div class="ck">✅ Dán mã vạch – Phần mềm TV Koha</div>
+    </div>
+  </div></div>`;
+
+  // ── BƯỚC 3 ──────────────────────────
+  document.getElementById("ltxt").textContent="Bước 3: Phân loại DDC, Cutter...";
+  await delay(450);
+  wf.innerHTML+=`
+  <div class="scard"><div class="sh" onclick="tog(this)">
+    <div class="sn n3">3</div><div class="sname">Phân loại DDC 23 – Tính chỉ số Cutter</div>
+    <div class="stime">Tra bảng DDC 23</div><span class="stog">▼</span>
+  </div><div class="sb">
+    <div class="grid">
+      <div class="inf"><div class="il">Mã DDC 23</div><div class="iv acc" style="font-size:22px;font-family:monospace">${ddc.code}</div></div>
+      <div class="inf"><div class="il">Tên lớp DDC</div><div class="iv">${ddc.name}</div></div>
+      <div class="inf"><div class="il">Chỉ số Cutter</div><div class="iv blu" style="font-size:20px;font-family:monospace">${cut}</div></div>
+      <div class="inf"><div class="il">Ký hiệu xếp giá</div><div class="iv grn" style="font-size:16px;font-family:monospace">${callNum}</div></div>
+      ${keywords?`<div class="inf" style="grid-column:1/-1"><div class="il">Từ khoá</div><div class="iv">${keywords}</div></div>`:""}
+    </div>
+    <div class="cks">
+      <div class="ck">✅ Phân loại theo DDC 23</div>
+      <div class="ck">✅ Tính chỉ số Cutter theo nhan đề</div>
+      <div class="ck">✅ Ký hiệu xếp giá: <strong style="margin-left:6px;font-family:monospace">${callNum}</strong></div>
+    </div>
+  </div></div>`;
+
+  // ── BƯỚC 4 ──────────────────────────
+  document.getElementById("ltxt").textContent="Bước 4: Biên mục vào Koha...";
+  await delay(450);
+  wf.innerHTML+=`
+  <div class="scard"><div class="sh" onclick="tog(this)">
+    <div class="sn n4">4</div><div class="sname">Xử lý nghiệp vụ – Biên mục vào Koha</div>
+    <div class="stime">~15 phút/tài liệu</div><span class="stog">▼</span>
+  </div><div class="sb">
+    <div class="cks">
+      <div class="ck">✅ Nhập thông tin mô tả vào phần mềm TV Koha</div>
+      <div class="ck">✅ Gán mã DDC: <strong style="margin-left:4px;font-family:monospace">${ddc.code}</strong></div>
+      <div class="ck">✅ Gán ký hiệu xếp giá: <strong style="margin-left:4px;font-family:monospace">${callNum}</strong></div>
+      <div class="ck">✅ Liên kết ${copyCount} bản sao với đầu sách</div>
+      <div class="ck">✅ Nhân viên biên mục: <strong style="margin-left:4px">${staff}</strong></div>
+    </div>
+  </div></div>`;
+
+  // ── KẾT THÚC ────────────────────────
+  document.getElementById("loading").className="loading";
+  await delay(300);
+  wf.innerHTML+=`
+  <div class="next-wrap">
+    <div class="next-info">
+      <div class="next-title">✅ Bước 1–4 hoàn thành!</div>
+      <div class="next-sub">Chuyển sang trang 2 để thực hiện Bước 5 (Phân kho) và Bước 6 (Xếp giá)</div>
+    </div>
+    <button class="btn-next" onclick="window.location.href='page2.html'">
+      Tiếp tục Bước 5–6 →
+    </button>
+  </div>`;
+
+  // Tự nhảy trang sau 2.5s
+  setTimeout(() => { window.location.href = 'page2.html'; }, 2500);
+}
+
+function tog(h){const b=h.nextElementSibling,t=h.querySelector(".stog");b.classList.toggle("col");t.textContent=b.classList.contains("col")?"▶":"▼";}
+function resetForm(){
+  ["title","isbn","author","publisher","keywords","ddc","price","pages"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("copies").value="3";
+  document.getElementById("year").value="2024";
+  document.getElementById("edition").value="1";
+  document.getElementById("empty").style.display="";
+  document.getElementById("wf").className="wf";
+  document.getElementById("wf").innerHTML="";
+  document.getElementById("loading").className="loading";
+}
+</script>
+</body>
+</html>

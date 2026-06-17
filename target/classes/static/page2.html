@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phân kho & Xếp giá – Bước 5-6 | Thư viện Phenikaa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:12px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:99}
+.logo{font-size:17px;font-weight:700;color:#e6b450}
+.logo span{font-size:10px;color:#7d8590;margin-left:6px;font-family:monospace}
+nav{margin-left:auto;display:flex;gap:8px}
+.nav-btn{border:1px solid #30363d;background:none;color:#7d8590;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;text-decoration:none;display:inline-block;transition:all .2s}
+.nav-btn:hover{color:#e6edf3;border-color:#58a6ff;background:#1c2128}
+.nav-btn.active{color:#e6b450;border-color:#e6b450;background:#1a1800}
+.steps-bar{background:#161b22;border-bottom:1px solid #30363d;padding:0 28px;display:flex;gap:0}
+.step-tab{display:flex;align-items:center;gap:8px;padding:12px 20px;font-size:13px;color:#7d8590;border-bottom:2px solid transparent}
+.step-tab.done{color:#3fb950;border-bottom-color:#3fb950}
+.step-tab.active{color:#e6b450;border-bottom-color:#e6b450}
+.step-tab .num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:monospace;background:#30363d;color:#7d8590;flex-shrink:0}
+.step-tab.done .num{background:#3fb950;color:#0d1117}
+.step-tab.active .num{background:#e6b450;color:#0d1117}
+.arrow{color:#30363d;font-size:14px;align-self:center;padding:0 4px}
+.main{padding:28px;display:flex;flex-direction:column;gap:16px;max-width:1000px;margin:0 auto}
+/* Summary strip */
+.book-strip{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bs-title{font-weight:600;font-size:15px;flex:1;min-width:200px}
+.bs-tag{font-family:monospace;font-size:12px;padding:3px 10px;border-radius:4px}
+.bs-tag.y{background:rgba(230,180,80,.15);color:#e6b450}
+.bs-tag.b{background:rgba(88,166,255,.15);color:#58a6ff}
+.bs-tag.g{background:rgba(63,185,80,.15);color:#3fb950}
+/* Step cards */
+.scard{background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden;animation:si .4s ease forwards}
+@keyframes si{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sh{display:flex;align-items:center;gap:10px;padding:13px 18px;background:#1c2128;border-bottom:1px solid #30363d;cursor:pointer}
+.sh:hover{background:#21262d}
+.sn{width:28px;height:28px;border-radius:50%;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:monospace}
+.n5{background:#3c7dd9;color:#fff}.n6{background:#3fb950;color:#0d1117}
+.sname{font-weight:600;font-size:14px}.stime{margin-left:auto;font-size:11px;color:#7d8590;font-family:monospace}
+.stog{color:#7d8590;font-size:11px;margin-left:6px}
+.sb{padding:18px;display:flex;flex-direction:column;gap:12px}
+.sb.col{display:none}
+/* Info */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.inf{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px 12px}
+.il{font-size:10px;color:#7d8590;font-family:monospace;margin-bottom:3px}
+.iv{font-size:14px;font-weight:500;word-break:break-word}
+.acc{color:#e6b450}.blu{color:#58a6ff}.grn{color:#3fb950}
+.cks{display:flex;flex-direction:column;gap:6px}
+.ck{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;background:#0d1117;border:1px solid #30363d;border-radius:6px;font-size:13px;line-height:1.5}
+.ck.hi{border-color:#58a6ff;background:#1a2332}
+/* Kho grid */
+.kho-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kho-item{background:#0d1117;border:2px solid #30363d;border-radius:8px;padding:14px;transition:all .2s;opacity:.5}
+.kho-item.selected{border-color:#3fb950;background:#0d2318;opacity:1}
+.kho-code{font-family:monospace;font-size:20px;font-weight:700;color:#e6b450;margin-bottom:4px}
+.kho-name{font-size:13px;color:#e6edf3;font-weight:500}
+.kho-desc{font-size:12px;color:#7d8590;margin-top:4px}
+.kho-badge{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:3px;font-family:monospace;background:rgba(63,185,80,.15);color:#3fb950}
+/* Shelf visual */
+.shelf-section{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:14px}
+.shelf-label{font-size:11px;color:#7d8590;font-family:monospace;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.shelf-vis{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.su{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ss{width:36px;height:48px;border-radius:3px;border:1px solid #30363d;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:monospace;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;background:#1c2128;color:#7d8590}
+.ss.nb{background:#0d2318;border-color:#3fb950;color:#3fb950;font-weight:700;border-width:2px}
+.sc{font-size:10px;color:#7d8590;font-family:monospace}
+/* Spine + Barcode */
+.sp{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #e6b450;border-radius:4px;padding:10px 16px;gap:3px;background:#0d1117;min-width:76px}
+.sl{font-family:monospace;font-size:14px;font-weight:700;text-align:center}
+.bcl{background:#fff;color:#111;border-radius:6px;padding:13px 16px;max-width:270px;font-family:monospace}
+.bch{font-size:10px;font-weight:700;text-align:center;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:7px}
+.bct{font-size:11px;font-weight:600;margin-bottom:3px}
+.bcs{font-size:10px;color:#555;margin-bottom:7px}
+.bcb{width:100%;height:30px;background:repeating-linear-gradient(90deg,#111 0,#111 2px,#fff 2px,#fff 4px,#111 4px,#111 5px,#fff 5px,#fff 7px,#111 7px,#111 9px,#fff 9px,#fff 12px)}
+.bcn{font-size:10px;text-align:center;margin-top:3px}.bcc{font-size:9px;color:#555;text-align:right;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;text-transform:uppercase;color:#7d8590;padding:8px 12px;text-align:left;border-bottom:1px solid #30363d;font-family:monospace}
+td{padding:8px 12px;border-bottom:1px solid #1c2128;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-family:monospace}
+.ty{background:rgba(230,180,80,.15);color:#e6b450}
+.tb{background:rgba(88,166,255,.15);color:#58a6ff}
+.tg{background:rgba(63,185,80,.15);color:#3fb950}
+/* Summary card */
+.sum{background:linear-gradient(135deg,#1a2332,#0d2318);border:1px solid #3fb950;border-radius:8px;padding:22px}
+.sumt{font-family:monospace;font-size:11px;color:#3fb950;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.sumg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.sumn{font-size:28px;font-weight:700;font-family:monospace;color:#e6b450}
+.suml{font-size:11px;color:#7d8590;margin-top:2px}
+.prog{width:100%;height:4px;background:#30363d;border-radius:2px;overflow:hidden;margin-top:16px}
+.pf{height:100%;background:linear-gradient(90deg,#3fb950,#e6b450);width:0%;transition:width 1s ease}
+.btn-finish{background:#3fb950;color:#0d1117;border:none;padding:11px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:14px;transition:all .2s}
+.btn-finish:hover{background:#57d468;transform:translateY(-1px)}
+/* No data */
+.no-data{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:16px;color:#7d8590;text-align:center}
+.no-data .ic{font-size:52px;opacity:.25}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#30363d;border-radius:3px}
+@media(max-width:600px){.kho-grid{grid-template-columns:1fr}.sumg{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Thư Viện Phenikaa <span>QT.02.TV.NV</span></div>
+  <nav>
+    <a class="nav-btn" href="page1.html">📝 Nhập & Biên mục</a>
+    <a class="nav-btn active" href="page2.html">📦 Phân kho & Xếp giá</a>
+    <a class="nav-btn" href="list.html">📋 Danh sách</a>
+  </nav>
+</header>
+
+<div class="steps-bar">
+  <div class="step-tab done"><div class="num">1</div>Tiếp nhận TL</div>
+  <div class="arrow">›</div>
+  <div class="step-tab done"><div class="num">2</div>Đóng dấu & Mã vạch</div>
+  <div class="arrow">›</div>
+  <div class="step-tab done"><div class="num">3</div>Phân loại DDC</div>
+  <div class="arrow">›</div>
+  <div class="step-tab done"><div class="num">4</div>Xử lý nghiệp vụ</div>
+  <div class="arrow">›</div>
+  <div class="step-tab active"><div class="num">5</div>Phân kho</div>
+  <div class="arrow">›</div>
+  <div class="step-tab active"><div class="num">6</div>Vị trí giá</div>
+</div>
+
+<div class="main" id="main">
+  <div class="no-data" id="noData">
+    <div class="ic">📦</div>
+    <p>Chưa có tài liệu nào được biên mục.</p>
+    <a href="page1.html" style="background:#e6b450;color:#0d1117;padding:10px 24px;border-radius:8px;font-weight:700;text-decoration:none;font-size:14px">← Quay lại Trang 1</a>
+  </div>
+  <div id="content" style="display:none;flex-direction:column;gap:16px"></div>
+</div>
+
+<script>
+const WHL={KGT:"Kho Giáo trình",KLV:"Kho Luận văn / Luận án",PDM:"Phòng đọc mở",PBQ:"Phòng Bảo quản"};
+const WH_DESC={KGT:"Giáo trình phục vụ giảng dạy – xếp theo môn học",KLV:"Luận văn, luận án, báo cáo khoa học – xếp theo ĐKCB",PDM:"Sách tham khảo – xếp theo môn loại DDC, phục vụ bạn đọc",PBQ:"Tài liệu đặc biệt – xếp theo số ĐKCB"};
+const ALL_KHO=["KGT","KLV","PDM","PBQ"];
+const DTL={GT:"Giáo trình",TK:"Tài liệu tham khảo",LV:"Luận văn",LA:"Luận án",BC:"Báo cáo KH",TC:"Tạp chí"};
+
+function shelfPos(ddc,n){try{const v=parseInt((ddc+"000").replace(/\./g,"").slice(0,3));const r=String.fromCharCode(65+Math.floor(v/100));const b=Math.floor((v%100)/10)+1;const s=(v%10)+1+Math.floor((n-1)/5);return`${r}${b}-${s}`;}catch{return"A1-1";}}
+
+window.addEventListener("DOMContentLoaded",()=>{
+  const raw=localStorage.getItem("currentBook");
+  if(!raw){return;}
+  const b=JSON.parse(raw);
+  document.getElementById("noData").style.display="none";
+  const con=document.getElementById("content");
+  con.style.display="flex";
+
+  // Shelf visual
+  let slots="";
+  for(let i=1;i<=8;i++){
+    const s=shelfPos(b.ddc,i), isNew=i<=b.copies;
+    const lbl=isNew?(b.callNum.length>10?b.callNum.slice(0,10):b.callNum):"";
+    slots+=`<div class="su"><div class="ss ${isNew?"nb":""}">${lbl}</div><div class="sc">${s}</div></div>`;
+  }
+
+  // Copy table
+  const copyRows=b.copyList.map(c=>`<tr>
+    <td>Bản ${c.num}</td>
+    <td><span class="tag ty">${c.dkcb}</span></td>
+    <td><strong style="font-family:monospace">${c.shelf}</strong></td>
+    <td>${WHL[b.whCode]||b.whCode}</td>
+    <td><span class="tag tg">Có sẵn</span></td>
+  </tr>`).join("");
+
+  // Kho items
+  const khoHTML=ALL_KHO.map(k=>`
+    <div class="kho-item ${k===b.whCode?"selected":""}">
+      <div class="kho-code">${k}</div>
+      <div class="kho-name">${WHL[k]}</div>
+      <div class="kho-desc">${WH_DESC[k]}</div>
+      ${k===b.whCode?`<span class="kho-badge">✓ Tài liệu này</span>`:""}
+    </div>`).join("");
+
+  // Nhãn gáy
+  const lbls=b.copyList.slice(0,4).map(c=>`
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div class="sp"><div class="sl">${b.ddc}</div><div class="sl">${b.cut}</div><div class="sl">${b.year}</div></div>
+      <div style="font-size:10px;color:#7d8590;font-family:monospace">Bản ${c.num}</div>
+    </div>`).join("");
+
+  con.innerHTML=`
+    <!-- Strip tóm tắt -->
+    <div class="book-strip">
+      <div class="bs-title">${b.title}</div>
+      <span class="bs-tag y">${b.ddc}</span>
+      <span class="bs-tag b">${b.callNum}</span>
+      <span class="bs-tag g">${DTL[b.docType]||b.docType} · ${b.copies} bản</span>
+    </div>
+
+    <!-- BƯỚC 5: PHÂN KHO -->
+    <div class="scard">
+      <div class="sh" onclick="tog(this)">
+        <div class="sn n5">5</div>
+        <div class="sname">Phân kho tài liệu</div>
+        <div class="stime">Theo loại tài liệu · BM.03.QT.02.TV.NV</div>
+        <span class="stog">▼</span>
+      </div>
+      <div class="sb">
+        <div class="grid">
+          <div class="inf"><div class="il">Loại tài liệu</div><div class="iv acc">${DTL[b.docType]||b.docType}</div></div>
+          <div class="inf"><div class="il">Kho phân phối</div><div class="iv blu" style="font-size:20px;font-family:monospace">${b.whCode}</div></div>
+          <div class="inf" style="grid-column:1/-1"><div class="il">Tên kho</div><div class="iv grn" style="font-size:16px">${WHL[b.whCode]}</div></div>
+        </div>
+
+        <div style="margin-top:4px">
+          <div style="font-size:11px;color:#7d8590;font-family:monospace;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Bảng phân phối tất cả các kho</div>
+          <div class="kho-grid">${khoHTML}</div>
+        </div>
+
+        <div class="cks">
+          <div class="ck">✅ GT → KGT (Kho Giáo trình)</div>
+          <div class="ck">✅ LV / LA / BC → KLV (Kho Luận văn)</div>
+          <div class="ck">✅ TK / ST → PDM (Phòng đọc mở – xếp theo DDC)</div>
+          <div class="ck">✅ TC → PBQ (Phòng Bảo quản – xếp theo ĐKCB)</div>
+          <div class="ck hi">📦 Tài liệu này → <strong style="color:#3fb950;margin-left:6px">${b.whCode} – ${WHL[b.whCode]}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 6: VỊ TRÍ GIÁ -->
+    <div class="scard" style="animation-delay:.1s">
+      <div class="sh" onclick="tog(this)">
+        <div class="sn n6">6</div>
+        <div class="sname">Giao về kho – Xếp giá</div>
+        <div class="stime">Tuỳ số lượng · BM.04.QT.02.TV.NV</div>
+        <span class="stog">▼</span>
+      </div>
+      <div class="sb">
+
+        <!-- Bảng vị trí từng bản -->
+        <table>
+          <thead><tr><th>Bản</th><th>Số ĐKCB</th><th>Vị trí giá</th><th>Kho</th><th>Trạng thái</th></tr></thead>
+          <tbody>${copyRows}</tbody>
+        </table>
+
+        <!-- Sơ đồ giá -->
+        <div class="shelf-section">
+          <div class="shelf-label">Sơ đồ vị trí trên giá (ô xanh = sách mới)</div>
+          <div class="shelf-vis">${slots}</div>
+        </div>
+
+        <!-- Nhãn gáy -->
+        <div>
+          <div style="font-size:11px;color:#7d8590;font-family:monospace;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Nhãn gáy & Mã vạch</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+            <div>
+              <div style="font-size:11px;color:#7d8590;margin-bottom:8px">Nhãn gáy (${b.copies} bản)</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">${lbls}</div>
+              ${b.copies>4?`<div style="font-size:11px;color:#7d8590;margin-top:6px;font-family:monospace">... và ${b.copies-4} bản khác</div>`:""}
+            </div>
+            <div>
+              <div style="font-size:11px;color:#7d8590;margin-bottom:8px">Nhãn mã vạch (Bản 1)</div>
+              <div class="bcl">
+                <div class="bch">THƯ VIỆN TRƯỜNG ĐH PHENIKAA</div>
+                <div class="bct">${b.title.length>30?b.title.slice(0,27)+"...":b.title}</div>
+                <div class="bcs">ĐKCB: ${b.copyList[0].dkcb}</div>
+                <div class="bcb"></div>
+                <div class="bcn">${b.copyList[0].bc}</div>
+                <div class="bcc">${b.callNum}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cks">
+          <div class="ck">✅ Xếp sách lên đúng giá theo ký hiệu <strong style="font-family:monospace;margin-left:4px">${b.callNum}</strong></div>
+          <div class="ck">✅ Biên bản bàn giao: BM.03.QT.02.TV.NV – ${b.copies} bản</div>
+          <div class="ck">✅ Thông báo sách mới: BM.04.QT.02.TV.NV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOÀN THÀNH -->
+    <div class="sum">
+      <div class="sumt">🎉 Hoàn thành toàn bộ 6 bước quy trình QT.02.TV.NV</div>
+      <div class="sumg">
+        <div><div class="sumn">${b.copies}</div><div class="suml">Bản đã xử lý</div></div>
+        <div><div class="sumn">${b.ddc}</div><div class="suml">Mã DDC 23</div></div>
+        <div><div class="sumn" style="font-size:16px">${b.callNum}</div><div class="suml">Ký hiệu xếp giá</div></div>
+      </div>
+      <div class="prog"><div class="pf" id="pf"></div></div>
+      <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn-finish" onclick="window.location.href='list.html'">📋 Xem danh sách tất cả sách</button>
+        <button class="btn-finish" style="background:#58a6ff" onclick="window.location.href='page1.html'">+ Thêm sách mới</button>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{const p=document.getElementById("pf");if(p)p.style.width="100%"},400);
+});
+
+function tog(h){const b=h.nextElementSibling,t=h.querySelector(".stog");b.classList.toggle("col");t.textContent=b.classList.contains("col")?"▶":"▼";}
+</script>
+</body>
+</html>

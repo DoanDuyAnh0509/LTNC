@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách sách | Thư viện Phenikaa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+header{background:#161b22;border-bottom:1px solid #30363d;padding:12px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:99}
+.logo{font-size:17px;font-weight:700;color:#e6b450}
+.logo span{font-size:10px;color:#7d8590;margin-left:6px;font-family:monospace}
+nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nav-btn{border:1px solid #30363d;background:none;color:#7d8590;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;text-decoration:none;display:inline-block;transition:all .2s}
+.nav-btn:hover{color:#e6edf3;border-color:#58a6ff;background:#1c2128}
+.nav-btn.active{color:#e6b450;border-color:#e6b450;background:#1a1800}
+.search-bar{display:flex;gap:8px}
+.search-bar input{background:#0d1117;border:1px solid #30363d;color:#e6edf3;padding:7px 13px;border-radius:6px;font-size:13px;width:240px;font-family:inherit}
+.search-bar input:focus{outline:none;border-color:#58a6ff}
+.search-bar button{background:#58a6ff;border:none;color:#0d1117;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
+.main{padding:26px;display:flex;flex-direction:column;gap:16px}
+/* Stats */
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.sp{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 18px;display:flex;flex-direction:column;gap:3px;min-width:100px}
+.sp .n{font-size:24px;font-weight:700;font-family:monospace;color:#e6b450}
+.sp .l{font-size:12px;color:#7d8590}
+/* Table */
+.tbl-wrap{background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden}
+.tbl-head{display:flex;align-items:center;padding:14px 18px;background:#1c2128;border-bottom:1px solid #30363d;gap:12px}
+.tbl-title{font-weight:600;font-size:14px;flex:1}
+.tbl-count{font-family:monospace;font-size:12px;color:#7d8590}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;text-transform:uppercase;color:#7d8590;padding:9px 14px;text-align:left;border-bottom:1px solid #30363d;font-family:monospace;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #1c2128;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.br:hover td{background:#1c2128;cursor:pointer}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-family:monospace}
+.ty{background:rgba(230,180,80,.15);color:#e6b450}
+.tb{background:rgba(88,166,255,.15);color:#58a6ff}
+.tg{background:rgba(63,185,80,.15);color:#3fb950}
+.tp{background:rgba(163,113,247,.15);color:#a371f7}
+.empty-tbl{padding:50px;text-align:center;color:#7d8590;font-size:13px}
+/* Modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px}
+.ov.show{display:flex}
+.modal{background:#161b22;border:1px solid #30363d;border-radius:12px;width:100%;max-width:700px;max-height:88vh;overflow-y:auto}
+.mh{display:flex;align-items:center;gap:12px;padding:16px 20px;background:#1c2128;border-bottom:1px solid #30363d;position:sticky;top:0}
+.mt{font-weight:600;font-size:15px;flex:1}
+.mc{background:none;border:none;color:#7d8590;font-size:20px;cursor:pointer;line-height:1}
+.mc:hover{color:#e6edf3}
+.mb{padding:20px;display:flex;flex-direction:column;gap:14px}
+.ms{font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:1.5px;color:#7d8590;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.inf{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:9px 11px}
+.il{font-size:10px;color:#7d8590;font-family:monospace;margin-bottom:3px}
+.iv{font-size:13px;font-weight:500;word-break:break-word}
+.acc{color:#e6b450}.blu{color:#58a6ff}.grn{color:#3fb950}
+/* Shelf visual in modal */
+.shv{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:flex-end}
+.su{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ss{width:32px;height:42px;border-radius:3px;border:1px solid #30363d;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:monospace;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;background:#1c2128;color:#7d8590}
+.ss.nb{background:#0d2318;border-color:#3fb950;color:#3fb950;font-weight:700;border-width:2px}
+.sc{font-size:10px;color:#7d8590;font-family:monospace}
+.sp2{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #e6b450;border-radius:4px;padding:9px 14px;gap:3px;background:#0d1117;min-width:72px}
+.sl{font-family:monospace;font-size:14px;font-weight:700;text-align:center}
+.ct{width:100%;border-collapse:collapse;font-size:12px}
+.ct th{font-size:10px;text-transform:uppercase;color:#7d8590;padding:6px 10px;text-align:left;border-bottom:1px solid #30363d;font-family:monospace}
+.ct td{padding:7px 10px;border-bottom:1px solid #1c2128}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#30363d;border-radius:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Thư Viện Phenikaa <span>QT.02.TV.NV</span></div>
+  <nav>
+    <a class="nav-btn" href="page1.html">📝 Nhập & Biên mục</a>
+    <a class="nav-btn" href="page2.html">📦 Phân kho & Xếp giá</a>
+    <a class="nav-btn active" href="list.html">📋 Danh sách</a>
+    <div class="search-bar">
+      <input id="q" placeholder="Tìm tên, tác giả, DDC..." onkeydown="if(event.key==='Enter')search()">
+      <button onclick="search()">🔍</button>
+    </div>
+  </nav>
+</header>
+
+<div class="main">
+  <div class="stats" id="stats"></div>
+  <div class="tbl-wrap">
+    <div class="tbl-head">
+      <span class="tbl-title" id="tblTitle">📋 Danh sách tài liệu đã biên mục</span>
+      <span class="tbl-count" id="tblCount"></span>
+      <button class="nav-btn" style="font-size:12px;padding:5px 12px" onclick="clearSearch()">✕ Xoá tìm</button>
+    </div>
+    <div id="tblBody"></div>
+  </div>
+</div>
+
+<!-- MODAL CHI TIẾT -->
+<div class="ov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh">
+      <span class="mt" id="mTitle">Chi tiết</span>
+      <button class="mc" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const WHL={KGT:"Kho Giáo trình",KLV:"Kho Luận văn / Luận án",PDM:"Phòng đọc mở",PBQ:"Phòng Bảo quản"};
+const DTL={GT:"Giáo trình",TK:"Tài liệu tham khảo",LV:"Luận văn",LA:"Luận án",BC:"Báo cáo KH",TC:"Tạp chí"};
+
+function shelfPos(ddc,n){try{const v=parseInt((ddc+"000").replace(/\./g,"").slice(0,3));const r=String.fromCharCode(65+Math.floor(v/100));const b=Math.floor((v%100)/10)+1;const s=(v%10)+1+Math.floor((n-1)/5);return`${r}${b}-${s}`;}catch{return"A1-1";}}
+
+let allBooks=[], filtered=[];
+
+function load(){
+  // Thử load từ H2 database trước, fallback sang localStorage
+  fetch("/api/books").then(r=>r.json()).then(data=>{
+    allBooks=data.map(b=>({
+      id:b.id, dbId:b.id, title:b.title, author:b.author, publisher:b.publisher,
+      year:b.publishYear, isbn:b.isbn, pages:b.totalPages, price:b.unitPrice,
+      keywords:b.keywords, docType:b.documentType, ddc:b.ddcCode,
+      ddcName:b.ddcClassName, cut:b.cutterNumber, callNum:b.callNumber,
+      whCode:b.warehouse, copies:b.totalCopies,
+      copyList:(b.copies||[]).map(c=>({num:c.copyNumber,bc:c.barcode,dkcb:c.accessionNumber,shelf:c.shelfLocation})),
+      staff:b.catalogedBy, date:b.catalogedDate||"", srcDoc:b.sourceDocument
+    }));
+    filtered=[...allBooks];
+    renderStats(); renderTable(filtered);
+  }).catch(()=>{
+    allBooks=JSON.parse(localStorage.getItem("books")||"[]");
+    filtered=[...allBooks]; renderStats(); renderTable(filtered);
+  });
+}
+
+function renderStats(){
+  const total=allBooks.length, totalC=allBooks.reduce((a,b)=>a+b.copies,0);
+  const gt=allBooks.filter(b=>b.docType==="GT").length;
+  const tk=allBooks.filter(b=>b.docType==="TK").length;
+  const lv=allBooks.filter(b=>["LV","LA","BC"].includes(b.docType)).length;
+  document.getElementById("stats").innerHTML=`
+    <div class="sp"><div class="n">${total}</div><div class="l">Đầu sách</div></div>
+    <div class="sp"><div class="n">${totalC}</div><div class="l">Tổng bản</div></div>
+    <div class="sp"><div class="n">${gt}</div><div class="l">Giáo trình</div></div>
+    <div class="sp"><div class="n">${tk}</div><div class="l">Tài liệu TK</div></div>
+    <div class="sp"><div class="n">${lv}</div><div class="l">Luận văn/BC</div></div>`;
+}
+
+function renderTable(list){
+  document.getElementById("tblCount").textContent=list.length+" tài liệu";
+  if(list.length===0){
+    document.getElementById("tblBody").innerHTML=`<div class="empty-tbl">Không tìm thấy tài liệu nào.<br><a href="page1.html" style="color:#58a6ff">← Thêm sách mới</a></div>`;
+    return;
+  }
+  const rows=list.map((b,i)=>`<tr class="br" onclick="showDetail('${b.id}')">
+    <td style="color:#7d8590;font-family:monospace;font-size:12px">${String(i+1).padStart(2,"0")}</td>
+    <td>
+      <div style="font-weight:500">${b.title}</div>
+      <div style="font-size:12px;color:#7d8590;margin-top:2px">${b.author}${b.publisher?" · "+b.publisher:""} · ${b.year}</div>
+    </td>
+    <td><span class="tag ty">${b.ddc}</span></td>
+    <td><span class="tag tb" style="font-size:11px">${b.callNum}</span></td>
+    <td><span class="tag tp">${DTL[b.docType]||b.docType}</span></td>
+    <td style="color:#7d8590;text-align:center">${b.copies}</td>
+    <td><span class="tag" style="background:rgba(88,166,255,.15);color:#58a6ff;font-size:11px">${b.whCode}</span></td>
+    <td><span class="tag tg">Có sẵn</span></td>
+  </tr>`).join("");
+  document.getElementById("tblBody").innerHTML=`<table>
+    <thead><tr><th>#</th><th>Nhan đề / Tác giả</th><th>DDC</th><th>Ký hiệu xếp giá</th><th>Loại</th><th>Bản</th><th>Kho</th><th>Trạng thái</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function search(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  if(!q){clearSearch();return;}
+  filtered=allBooks.filter(b=>
+    b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||
+    b.ddc.toLowerCase().includes(q)||b.callNum.toLowerCase().includes(q)||
+    (b.keywords||"").toLowerCase().includes(q)||(b.publisher||"").toLowerCase().includes(q)
+  );
+  document.getElementById("tblTitle").textContent=`🔍 Kết quả: "${q}"`;
+  renderTable(filtered);
+}
+
+function clearSearch(){
+  document.getElementById("q").value="";
+  filtered=[...allBooks];
+  document.getElementById("tblTitle").textContent="📋 Danh sách tài liệu đã biên mục";
+  renderTable(filtered);
+}
+
+function showDetail(id){
+  const b=allBooks.find(x=>String(x.id)===String(id)); if(!b)return;
+  document.getElementById("mTitle").textContent=b.title;
+
+  let slots="";
+  for(let i=1;i<=8;i++){const s=shelfPos(b.ddc,i),isNew=i<=b.copies,lbl=isNew?(b.callNum.length>10?b.callNum.slice(0,10):b.callNum):"";slots+=`<div class="su"><div class="ss ${isNew?"nb":""}">${lbl}</div><div class="sc">${s}</div></div>`;}
+
+  const crows=b.copyList.map(c=>`<tr><td>Bản ${c.num}</td><td><span class="tag ty">${c.dkcb}</span></td><td><span class="tag tb" style="font-size:11px">${c.bc}</span></td><td style="font-family:monospace;font-weight:600">${c.shelf}</td><td><span class="tag tg">Có sẵn</span></td></tr>`).join("");
+
+  document.getElementById("mBody").innerHTML=`
+    <div>
+      <div class="ms">📄 Thông tin tài liệu</div>
+      <div class="grid">
+        <div class="inf"><div class="il">Nhan đề</div><div class="iv">${b.title}</div></div>
+        <div class="inf"><div class="il">Tác giả</div><div class="iv">${b.author}</div></div>
+        ${b.publisher?`<div class="inf"><div class="il">Nhà XB</div><div class="iv">${b.publisher}</div></div>`:""}
+        <div class="inf"><div class="il">Năm XB</div><div class="iv">${b.year}</div></div>
+        ${b.isbn?`<div class="inf"><div class="il">ISBN</div><div class="iv grn">${b.isbn}</div></div>`:""}
+        <div class="inf"><div class="il">Loại TL</div><div class="iv acc">${DTL[b.docType]||b.docType}</div></div>
+        ${b.pages?`<div class="inf"><div class="il">Số trang</div><div class="iv">${b.pages} tr.</div></div>`:""}
+        ${b.price?`<div class="inf"><div class="il">Đơn giá</div><div class="iv">${b.price.toLocaleString("vi")} đ</div></div>`:""}
+        ${b.keywords?`<div class="inf" style="grid-column:1/-1"><div class="il">Từ khoá</div><div class="iv">${b.keywords}</div></div>`:""}
+      </div>
+    </div>
+    <div>
+      <div class="ms">🏷️ Phân loại DDC</div>
+      <div class="grid">
+        <div class="inf"><div class="il">Mã DDC 23</div><div class="iv acc" style="font-size:20px;font-family:monospace">${b.ddc}</div></div>
+        <div class="inf"><div class="il">Tên lớp DDC</div><div class="iv">${b.ddcName||""}</div></div>
+        <div class="inf"><div class="il">Chỉ số Cutter</div><div class="iv blu" style="font-size:18px;font-family:monospace">${b.cut}</div></div>
+        <div class="inf"><div class="il">Ký hiệu xếp giá</div><div class="iv grn" style="font-size:15px;font-family:monospace">${b.callNum}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="ms">📦 Kho & Vị trí giá</div>
+      <div class="grid" style="margin-bottom:10px">
+        <div class="inf"><div class="il">Mã kho</div><div class="iv blu" style="font-size:18px;font-family:monospace">${b.whCode}</div></div>
+        <div class="inf"><div class="il">Tên kho</div><div class="iv acc">${WHL[b.whCode]||b.whCode}</div></div>
+        <div class="inf"><div class="il">Vị trí bản 1</div><div class="iv grn" style="font-family:monospace">${shelfPos(b.ddc,1)}</div></div>
+        <div class="inf"><div class="il">Tổng bản</div><div class="iv">${b.copies} bản</div></div>
+      </div>
+      <div style="font-size:11px;color:#7d8590;font-family:monospace;margin-bottom:8px">SƠ ĐỒ TRÊN GIÁ (xanh lá = sách này)</div>
+      <div class="shv">${slots}</div>
+    </div>
+    <div>
+      <div class="ms">🏷 Nhãn gáy</div>
+      <div class="sp2"><div class="sl">${b.ddc}</div><div class="sl">${b.cut}</div><div class="sl">${b.year}</div></div>
+    </div>
+    <div>
+      <div class="ms">📚 Danh sách bản sao (${b.copies} bản)</div>
+      <table class="ct"><thead><tr><th>Bản</th><th>ĐKCB</th><th>Mã vạch</th><th>Vị trí giá</th><th>Trạng thái</th></tr></thead>
+      <tbody>${crows}</tbody></table>
+    </div>
+    <div>
+      <div class="ms">📋 Nghiệp vụ</div>
+      <div class="grid">
+        <div class="inf"><div class="il">Nhân viên</div><div class="iv">${b.staff}</div></div>
+        <div class="inf"><div class="il">Ngày biên mục</div><div class="iv">${b.date}</div></div>
+        <div class="inf"><div class="il">Phiếu nhập kho</div><div class="iv" style="font-family:monospace;font-size:12px">${b.srcDoc}</div></div>
+      </div>
+    </div>`;
+  document.getElementById("modal").className="ov show";
+}
+function closeModal(){document.getElementById("modal").className="ov";}
+window.addEventListener("DOMContentLoaded",load);
+</script>
+</body>
+</html>

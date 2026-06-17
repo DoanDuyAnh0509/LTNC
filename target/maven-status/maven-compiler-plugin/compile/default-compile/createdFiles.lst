@@ -1,0 +1,15 @@
+com/phenikaa/library/model/Document$DocumentType.class
+com/phenikaa/library/LibraryApplication.class
+com/phenikaa/library/model/Document.class
+com/phenikaa/library/controller/BookController.class
+com/phenikaa/library/repository/DocumentRepository.class
+com/phenikaa/library/service/BookService.class
+com/phenikaa/library/service/AccessionService.class
+com/phenikaa/library/model/PhysicalCopy.class
+com/phenikaa/library/service/DataSeeder.class
+com/phenikaa/library/service/CatalogingService.class
+com/phenikaa/library/service/AccessionService$1.class
+com/phenikaa/library/service/CatalogingService$1.class
+com/phenikaa/library/model/Document$WarehouseLocation.class
+com/phenikaa/library/dto/BookRequest.class
+com/phenikaa/library/model/PhysicalCopy$CopyStatus.class
