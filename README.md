@@ -9,4 +9,4 @@ mkdir -p out
 find src -name "*.java" | xargs javac -d out -encoding UTF-8
 
 chay :
-java -cp out com.phenikaa.library.MainApp
+mvn spring-boot:run
